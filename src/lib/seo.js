@@ -4,10 +4,10 @@ import { BUSINESS, googleProfileHref, phoneHref } from "@/data/business";
 // nothing published on it yet (checked 2026-10-14).
 export const BASE_URL = "https://letarabuilders.com";
 
-// The site is a pitch until Andranik approves it: while this is false every
-// page is noindex and robots.txt turns crawlers away, so a preview link can be
-// shared without the site showing up in Google. Flip it at launch.
-export const LAUNCHED = false;
+// Live since 2026-11-29. While false, every page is noindex and robots.txt
+// turns crawlers away, so a preview can be shared without the site showing
+// up in Google.
+export const LAUNCHED = true;
 
 // 1200x630: the logo on white until there's a photo (scripts/brand-assets.mjs)
 export const DEFAULT_OG_IMAGE = "/images/brand/og.png";
