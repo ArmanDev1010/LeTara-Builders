@@ -100,10 +100,10 @@ const homeAdditions = {
     intro: "How an addition goes with us, from the first call to the new room.",
     steps: [
       "Tell us what the house is missing, a bedroom, a bigger kitchen or a family room, and pick a time for a free phone consultation.",
+      "We talk through what you'd like to add, the house and your budget. If it's a fit, we set a free site visit.",
       "We measure the house and the lot, look at where the addition ties in and check what your zone lets you add, before anything is drawn.",
-      "We design the addition to match the house, refine it with you, and take it through engineering and plan check.",
-      "A clear price for the addition as designed, including the work where it joins the existing house.",
-      "We build it, tie it in, keep you posted as it goes, and walk it with you at the final inspection.",
+      "A clear quote for the addition, including the work where it joins the existing house.",
+      "We design the addition to match the house and take it through engineering and plan check, then build it, tie it in, and walk it with you at the final inspection.",
     ],
   },
 

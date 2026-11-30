@@ -129,9 +129,9 @@ function Laurel({ top, main, bottom }) {
 // no-statuette rule (CLAUDE.md), at the user's request; confirm its rights
 // before launch.
 // A line of his titles, with Vista Pergolas' name linking to its site (a new
-// tab; Andranik's request, 11-16), underlined in Vista's green (11-17, the
-// user asked). The portrait lets no clicks through, so the link takes them
-// back.
+// tab; Andranik's request, 11-16), with no underline since 11-30 (it was in
+// Vista's green from 11-17), turning green on hover. The portrait lets no
+// clicks through, so the link takes them back.
 function PartnerName({ text }) {
   const { partner } = BUSINESS;
   const at = partner ? text.indexOf(partner.name) : -1;
@@ -143,7 +143,7 @@ function PartnerName({ text }) {
         href={partner.url}
         target="_blank"
         rel="noopener"
-        className="pointer-events-auto underline decoration-vista decoration-[1.5px] underline-offset-[3px] hover:text-vista transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vista"
+        className="pointer-events-auto hover:text-vista transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vista"
       >
         {partner.name}
         <span className="sr-only"> (opens in a new tab)</span>

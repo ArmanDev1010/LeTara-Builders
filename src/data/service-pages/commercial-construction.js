@@ -119,10 +119,10 @@ const commercialConstruction = {
     intro: "How a commercial project goes with us, from the first call to the day you open.",
     steps: [
       "Tell us about the space and the business, and pick a time for a free phone consultation.",
+      "We talk through the space, the business and your budget. If it's a fit, we set a free site visit.",
       "We walk the space with you, read what the lease asks of the work and check what the city will review, before anything is drawn.",
-      "We design the layout around how the business runs, then take it through plan check, and the health department's for food.",
-      "A clear price for the work as designed, so you can plan the opening.",
-      "We build it, schedule the inspections, keep you posted, and walk it with you before you open.",
+      "A clear quote for the build-out, so you can plan the opening.",
+      "We design the layout around how the business runs and take it through plan check, then build it, schedule the inspections, and walk it with you before you open.",
     ],
   },
 

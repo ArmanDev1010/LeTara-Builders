@@ -99,10 +99,10 @@ const homeRemodeling = {
     intro: "How a remodel goes with us, one room or the whole house, from the first call to the reveal.",
     steps: [
       "Tell us which rooms you want to change and what isn't working in them, and pick a time for a free phone consultation.",
+      "We talk through the rooms, what you'd like to change and your budget. If it's a fit, we set a free site visit.",
       "We look at the rooms, the structure behind them and the plumbing and wiring, and talk through what you'd like.",
-      "We draw the new layout, choose finishes and fixtures with you, and get permits where the work needs them.",
-      "A clear price for the remodel as designed and selected, before any demolition starts.",
-      "We build it room by room, keep the rest of the house livable where we can, and walk it with you at the end.",
+      "A clear quote for the remodel you want, before any demolition starts.",
+      "We draw the new layout, choose finishes with you and get the permits it needs, then build it room by room, keeping the rest of the house livable where we can.",
     ],
   },
 

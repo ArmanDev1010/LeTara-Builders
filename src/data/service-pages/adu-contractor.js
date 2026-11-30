@@ -61,10 +61,10 @@ const aduContractor = {
     intro: "How an ADU goes with us, from the first call to move-in day.",
     steps: [
       "Tell us about the lot and who the ADU is for, and pick a time for a free phone consultation.",
+      "We talk through the ADU you have in mind, the lot and your budget. If it's a fit, we set a free site visit.",
       "We walk the property, measure it and check it against the ADU rules, so you know what fits before paying for plans.",
-      "We draw the unit, refine it with you, and take the plans through engineering and the city's plan check.",
-      "A clear price for the ADU as designed, with the utilities and site work in it, before construction starts.",
-      "Foundation to finishes, built in order, and walked with you at the final inspection.",
+      "A clear quote for the ADU you want, with the utilities and site work in it, before construction starts.",
+      "We draw the unit with you and take it through engineering and plan check, then build it from foundation to finishes and walk it with you at the final inspection.",
     ],
   },
 

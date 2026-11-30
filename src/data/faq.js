@@ -30,7 +30,7 @@ export const FAQS = [
   {
     question: "How much will my project cost?",
     answer:
-      "It depends on the size of the project, the site and the finishes you choose. After the site visit and design you get a clear quote for exactly what's been designed, before any work starts.",
+      "It depends on the size of the project, the site and the finishes you choose. After the free site visit you get a clear quote for your project, before any work starts.",
   },
   {
     question: "How long does a project take?",

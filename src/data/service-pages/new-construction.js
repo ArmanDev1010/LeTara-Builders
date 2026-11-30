@@ -62,10 +62,10 @@ const newConstruction = {
     intro: "How a new home goes with us, from the first call to the keys.",
     steps: [
       "Tell us about the lot and the home you have in mind, and pick a time for a free phone consultation.",
+      "We talk through the home you have in mind, the lot and your budget. If it's a fit, we set a free site visit.",
       "We walk the lot, look at its slope, access and utilities, and talk through what you want to build.",
-      "We design the house with you, then take it through engineering, the energy code and the city's plan check.",
-      "A clear price for the home as designed, site work and utilities included, before construction starts.",
-      "From the foundation to the finishes, built in order, and walked with you at the final inspection.",
+      "A clear quote for the home, site work and utilities included, before construction starts.",
+      "We design the house with you and take it through engineering, the energy code and plan check, then build it from the foundation up and walk it with you at the final inspection.",
     ],
   },
 

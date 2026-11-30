@@ -476,12 +476,13 @@ const navBottom = (portrait, layout) =>
 // the face its letters are drawn (on a phone, like a lock screen's stretched
 // clock: the user asked, 11-23, with it fainter everywhere). Brighter again
 // on 11-30, as it was hard to read (it was 0.15 / 0.45 / 0.08 on a phone,
-// 0.05 / 0.2 / 0.035 on desktop); `line`: the outline's width as a share of
-// the letters' size.
+// 0.05 / 0.2 / 0.035 on desktop), and white, not the passes' gold and blue
+// (the lit word is told only by being brighter); `line`: the outline's width
+// as a share of the letters' size.
 const TITLE = {
   text: "DREAM. DESIGN. BUILD.",
-  portrait: { span: 0.86, maxH: 0.05, faint: 0.2, bright: 0.6, fill: 0.11, stretch: 1.55, line: 1 / 45 },
-  desktop: { span: 0.84, maxH: 0.17, faint: 0.09, bright: 0.42, fill: 0.07, stretch: 1, line: 1 / 85 },
+  portrait: { span: 0.86, maxH: 0.05, faint: 0.22, bright: 0.62, fill: 0.1, stretch: 1.55, line: 1 / 45 },
+  desktop: { span: 0.84, maxH: 0.17, faint: 0.12, bright: 0.48, fill: 0.07, stretch: 1, line: 1 / 85 },
 };
 // px from the title down to the house's room, beside the copy
 const UNDER_TITLE = 20;
@@ -1171,8 +1172,8 @@ export function grainTile() {
 // ---- lettering ---------------------------------------------------------------
 // "DREAM. DESIGN. BUILD." in outline behind the scene, one line across the
 // screen, spaced evenly between the navbar and what is under it (see
-// placeScene), visible but in the background: each word outlined, the
-// pass's word brighter in its light's color and faintly filled, the first lit
+// placeScene), visible but in the background: each word outlined in white,
+// the pass's word brighter and faintly filled, the first lit
 // from the first frame; once the render is complete, all three.
 function drawTitle(ctx, width, portrait, title, t, fonts) {
   const words = PASSES.map((p) => p.word);
@@ -1196,14 +1197,14 @@ function drawTitle(ctx, width, portrait, title, t, fonts) {
     const on = from <= 0 ? 1 : smooth(from - 0.03, from + 0.03, t);
     return Math.max(on * (1 - smooth(to - 0.03, to + 0.03, t)), done);
   };
+  const white = [255, 255, 255];
   words.forEach((word, i) => {
     const k = lit(i);
-    const c = i === 1 ? BLUE : GOLD;
     if (k > 0) {
-      ctx.fillStyle = rgba(c.mid, fill * k);
+      ctx.fillStyle = rgba(white, fill * k);
       ctx.fillText(word, x, 0);
     }
-    ctx.strokeStyle = rgba(mix([255, 255, 255], c.mid, k), lerp(faint, bright, k));
+    ctx.strokeStyle = rgba(white, lerp(faint, bright, k));
     ctx.strokeText(word, x, 0);
     x += widths[i] + space;
   });
