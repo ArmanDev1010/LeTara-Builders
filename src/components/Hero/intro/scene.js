@@ -474,11 +474,14 @@ const navBottom = (portrait, layout) =>
 // most, as a share of the height; `faint` / `bright`: its outline's opacity,
 // unlit and lit; `fill`: a lit word's fill; `stretch`: how much taller than
 // the face its letters are drawn (on a phone, like a lock screen's stretched
-// clock: the user asked, 11-23, with it fainter everywhere).
+// clock: the user asked, 11-23, with it fainter everywhere). Brighter again
+// on 11-30, as it was hard to read (it was 0.15 / 0.45 / 0.08 on a phone,
+// 0.05 / 0.2 / 0.035 on desktop); `line`: the outline's width as a share of
+// the letters' size.
 const TITLE = {
   text: "DREAM. DESIGN. BUILD.",
-  portrait: { span: 0.86, maxH: 0.05, faint: 0.15, bright: 0.45, fill: 0.08, stretch: 1.55 },
-  desktop: { span: 0.84, maxH: 0.17, faint: 0.05, bright: 0.2, fill: 0.035, stretch: 1 },
+  portrait: { span: 0.86, maxH: 0.05, faint: 0.2, bright: 0.6, fill: 0.11, stretch: 1.55, line: 1 / 45 },
+  desktop: { span: 0.84, maxH: 0.17, faint: 0.09, bright: 0.42, fill: 0.07, stretch: 1, line: 1 / 85 },
 };
 // px from the title down to the house's room, beside the copy
 const UNDER_TITLE = 20;
@@ -1185,14 +1188,14 @@ function drawTitle(ctx, width, portrait, title, t, fonts) {
   const widths = words.map((w) => ctx.measureText(w).width);
   let x = width / 2 - (widths.reduce((sum, w) => sum + w, 0) + space * 2) / 2;
   // (thinner as it's stretched, so its outline stays even)
-  ctx.lineWidth = Math.max(0.8, title.size / (portrait ? 45 : 110) / ((1 + title.stretch) / 2));
+  const { faint, bright, fill, line } = TITLE[portrait ? "portrait" : "desktop"];
+  ctx.lineWidth = Math.max(0.8, (title.size * line) / ((1 + title.stretch) / 2));
   const done = smooth(T.settle - 0.05, T.settle, t);
   const lit = (i) => {
     const from = PASSES[i].from, to = PASSES[i + 1]?.from ?? 2;
     const on = from <= 0 ? 1 : smooth(from - 0.03, from + 0.03, t);
     return Math.max(on * (1 - smooth(to - 0.03, to + 0.03, t)), done);
   };
-  const { faint, bright, fill } = TITLE[portrait ? "portrait" : "desktop"];
   words.forEach((word, i) => {
     const k = lit(i);
     const c = i === 1 ? BLUE : GOLD;
