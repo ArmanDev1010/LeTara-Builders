@@ -37,6 +37,11 @@ export const ESTIMATE_STEPS = [
 
 export const findProject = (title) => PROJECT_OPTIONS.find((option) => option.title === title) ?? null;
 
-// The project a service page is about (its address), or null elsewhere.
+// The project a service page is about (its address), or null elsewhere. The
+// page's own path counts too (/services/<slug>, what the rewrite serves):
+// a service page is built ahead under it, so the server's form must pick
+// the same service the browser's does, or the page fails to hydrate.
 export const projectForPath = (pathname) =>
-  PROJECT_OPTIONS.find((option) => option.service && servicePageHref(option.service) === pathname)?.title ?? null;
+  PROJECT_OPTIONS.find(
+    (option) => option.service && (servicePageHref(option.service) === pathname || `/services/${option.service}` === pathname)
+  )?.title ?? null;
