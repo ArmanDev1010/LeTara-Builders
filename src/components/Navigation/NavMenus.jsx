@@ -82,7 +82,7 @@ export function ServicesPanel({ onNavigate, onQuote }) {
       <div className="mx-6 mt-2 pt-4 pb-1 border-t border-white/10 flex items-center justify-between gap-4">
         <span className="text-[12.5px] text-neutral-400 pointer-events-none">Not sure what fits?</span>
         <button type="button" onClick={onQuote} aria-haspopup="dialog" className={`${footerLink} ${focusRing}`}>
-          Get a free quote
+          Start your project
           <TbArrowRight aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5" />
         </button>
       </div>

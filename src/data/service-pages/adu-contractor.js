@@ -58,13 +58,13 @@ const aduContractor = {
 
   process: {
     heading: ["Five steps,", "every ADU."],
-    intro: "How an ADU goes with us, from the first call to move-in day.",
+    intro: "How an ADU goes with us, from the first call to move-in day. We design it with you, or build from plans you already have.",
     steps: [
-      "Tell us about the lot and who the ADU is for, and pick a time for a free phone consultation.",
+      "Tell us about the lot and who the ADU is for, and the best time to reach you.",
       "We talk through the ADU you have in mind, the lot and your budget. If it's a fit, we set a free site visit.",
       "We walk the property, measure it and check it against the ADU rules, so you know what fits before paying for plans.",
       "A clear quote for the ADU you want, with the utilities and site work in it, before construction starts.",
-      "We draw the unit with you and take it through engineering and plan check, then build it from foundation to finishes and walk it with you at the final inspection.",
+      "We draw the unit with you, or work from plans you already have, take it through engineering and plan check, then build it from foundation to finishes and walk it with you at the final inspection.",
     ],
   },
 
@@ -129,7 +129,7 @@ const aduContractor = {
     {
       question: "How much does an ADU cost in Los Angeles?",
       answer:
-        "It depends on the kind of ADU, its size, the lot and the finishes. A garage conversion or a junior ADU usually costs the least, since the structure is already there; a detached ADU costs the most, with a new foundation and utilities run across the yard. We price your ADU after seeing the lot, not per square foot over the phone. {{Get a free quote}}",
+        "It depends on the kind of ADU, its size, the lot and the finishes. A garage conversion or a junior ADU usually costs the least, since the structure is already there; a detached ADU costs the most, with a new foundation and utilities run across the yard. We price your ADU after seeing the lot, not per square foot over the phone. {{Start your project}}",
     },
     {
       question: "How long does it take to build an ADU?",
@@ -167,7 +167,7 @@ const aduContractor = {
 
   quote: {
     heading: ["Ready to plan", "your ADU?"],
-    intro: "A few quick questions, about a minute, and you pick a time for a free phone consultation.",
+    intro: "Four quick steps, a couple of minutes, and someone from our team calls you for a free phone consultation.",
   },
 };
 

@@ -3,13 +3,13 @@
 import { useModal } from "@/context/ModalContext";
 import ArrowButton from "@/components/UI/ArrowButton";
 
-// "Get a Free Quote": opens the quote request (QuoteModals). `tone="light"`
-// on a white section.
+// "Start Your Project" (Andranik, 12-01; it read "Get a Free Quote"): opens
+// the project request (QuoteModals). `tone="light"` on a white section.
 export default function QuoteButton({ tone, className = "" }) {
   const { toggleModal } = useModal();
   return (
     <ArrowButton type="button" onClick={toggleModal} aria-haspopup="dialog" tone={tone} className={className}>
-      Get a Free Quote
+      Start Your Project
     </ArrowButton>
   );
 }

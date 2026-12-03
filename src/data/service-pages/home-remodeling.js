@@ -96,13 +96,13 @@ const homeRemodeling = {
 
   process: {
     heading: ["Five steps,", "every remodel."],
-    intro: "How a remodel goes with us, one room or the whole house, from the first call to the reveal.",
+    intro: "How a remodel goes with us, one room or the whole house, from the first call to the reveal. We design it with you, or build from plans you already have.",
     steps: [
-      "Tell us which rooms you want to change and what isn't working in them, and pick a time for a free phone consultation.",
+      "Tell us which rooms you want to change and what isn't working in them, and the best time to reach you.",
       "We talk through the rooms, what you'd like to change and your budget. If it's a fit, we set a free site visit.",
       "We look at the rooms, the structure behind them and the plumbing and wiring, and talk through what you'd like.",
       "A clear quote for the remodel you want, before any demolition starts.",
-      "We draw the new layout, choose finishes with you and get the permits it needs, then build it room by room, keeping the rest of the house livable where we can.",
+      "We draw the new layout, or work from yours, choose finishes with you and get the permits it needs, then build it room by room, keeping the rest of the house livable where we can.",
     ],
   },
 
@@ -118,7 +118,7 @@ const homeRemodeling = {
     {
       question: "How much does a home remodel cost in Los Angeles?",
       answer:
-        "It depends on the rooms, how much the layout changes, what's behind the walls and the finishes you choose. Keeping plumbing and walls where they are costs less than moving them. We price your remodel after seeing the house and talking through your plans. {{Get a free quote}}",
+        "It depends on the rooms, how much the layout changes, what's behind the walls and the finishes you choose. Keeping plumbing and walls where they are costs less than moving them. We price your remodel after seeing the house and talking through your plans. {{Start your project}}",
     },
     {
       question: "Do I need a permit to remodel a kitchen or bathroom?",
@@ -156,7 +156,7 @@ const homeRemodeling = {
 
   quote: {
     heading: ["Ready to remodel", "your home?"],
-    intro: "A few quick questions, about a minute, and you pick a time for a free phone consultation.",
+    intro: "Four quick steps, a couple of minutes, and someone from our team calls you for a free phone consultation.",
   },
 };
 

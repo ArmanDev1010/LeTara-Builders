@@ -8,7 +8,7 @@ export function ModalProvider({ children }) {
   const [showModal, setShowModal] = useState(false);
   const [menuActive, setMenuActive] = useState(false);
   // What the thank-you shows, from the last successful form submission:
-  // { name, visit: { slot, booked } | null }. Non-null while it's open.
+  // { name, bestTime }. Non-null while it's open.
   const [thanks, setThanks] = useState(null);
 
   const toggleModal = () => {

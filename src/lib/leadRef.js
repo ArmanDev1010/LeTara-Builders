@@ -1,13 +1,14 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
-// The quote form sends a request in two parts (Andranik, 11-16): the lead
-// itself at the contact step, so it's in GoHighLevel even if the visitor
-// stops there, then the optional details and files. The first reply carries
-// this reference, and the second part must bring it back: it names the lead
-// (the GoHighLevel contact, and who it is for the email fallback), is signed
-// with a key only the server has, and lasts a day. So the details and files
-// routes add to a lead only the form itself created, never to a contact
-// someone names.
+// The quote form sends a request in two parts (Andranik, 12-01): its first
+// three steps at the contact step's Continue, so the lead is saved even if
+// the visitor stops there, then the scope and the files. The first reply
+// carries this reference, and the second part must bring it back: it names
+// the lead (the GoHighLevel contact and its note, and what the first three
+// steps said, so the note can be rewritten whole and the email fallback
+// knows who it's about), is signed with a key only the server has, and lasts
+// a day. So the scope and files routes add to a lead only the form itself
+// created, never to a contact someone names.
 
 const LIFETIME_MS = 24 * 60 * 60 * 1000;
 
@@ -21,7 +22,8 @@ const key = () =>
 
 const sign = (body) => createHmac("sha256", key()).update(body).digest("base64url");
 
-// { contactId, name, phone, mail, service } -> "<body>.<signature>"
+// { contactId, noteId, name, phone, mail, smsConsentAt, bestTime, service,
+// address } -> "<body>.<signature>"
 export function createLeadRef(lead) {
   const body = Buffer.from(JSON.stringify({ ...lead, at: Date.now() })).toString("base64url");
   return `${body}.${sign(body)}`;
@@ -29,7 +31,7 @@ export function createLeadRef(lead) {
 
 // The lead a reference names, or null if it's forged, mangled or too old.
 export function readLeadRef(ref) {
-  if (typeof ref !== "string" || ref.length > 2000) return null;
+  if (typeof ref !== "string" || ref.length > 4000) return null;
   const [body, signature] = ref.split(".");
   if (!body || !signature) return null;
   const expected = Buffer.from(sign(body));

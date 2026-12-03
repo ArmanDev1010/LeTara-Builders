@@ -4,10 +4,10 @@ import { readLeadRef } from "@/lib/leadRef";
 import { DELIVER } from "@/lib/leads";
 import { emailConfigured, sendOfficeEmail } from "@/lib/mail";
 
-// One file the visitor attached in the quote form's last step (a photo, made
-// smaller in the browser, or a PDF), for the lead its first part made (a
-// valid `ref`, lib/leadRef). Into GoHighLevel's media storage; the reply's
-// `url` goes into the details note (./details). One file a request: the host
+// One file the visitor attached in the project request's last step, Scope (a
+// photo, made smaller in the browser, or a PDF), for the lead its first part
+// saved (a valid `ref`, lib/leadRef). Into GoHighLevel's media storage; the
+// reply's `url` goes into the lead's note (./scope). One file a request: the host
 // takes at most 4.5 MB a request. By email instead when GoHighLevel isn't set
 // up or fails.
 const MAX_BYTES = 4.4 * 1024 * 1024;

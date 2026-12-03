@@ -1,39 +1,42 @@
 import { TbBuildingStore, TbCrane, TbHelp, TbHomeEdit, TbHomePlus, TbStairsUp, TbTrees } from "react-icons/tb";
+import { servicePageHref } from "@/lib/routes";
 
-// The step-by-step quote request (components/Quote/EstimateForm). Each
+// The step-by-step project request (components/Quote/EstimateForm). Each
 // project's `title` is also the value sent with the request, so the lead
 // reads exactly what the visitor picked. The services of data/services.js,
-// in Andranik's order (his yard sign); no "Design-Build" option, since every
-// project is design-build.
+// in Andranik's order (his yard sign), each with its service page's slug
+// (`service`), so the form opened on that page starts with it picked.
 export const PROJECT_OPTIONS = [
-  { title: "New Construction", hint: "a new home from the ground up, or a rebuild", icon: TbCrane },
-  { title: "Home Addition", hint: "more room on one level: a new wing or a bigger room", icon: TbStairsUp },
-  { title: "ADU", hint: "a second home on your lot, attached or detached", icon: TbHomePlus },
-  { title: "Home Remodel", hint: "kitchen, baths or the whole house", icon: TbHomeEdit },
-  { title: "Outdoor Living", hint: "pergolas, patios and outdoor kitchens", icon: TbTrees },
-  { title: "Commercial", hint: "a build-out for an office, shop or restaurant", icon: TbBuildingStore },
-  { title: "Not Sure Yet", hint: "we'll help you work out what fits", icon: TbHelp },
+  { title: "New Construction", hint: "a new home from the ground up, or a rebuild", icon: TbCrane, service: "new-construction" },
+  { title: "Home Addition", hint: "more room on one level: a new wing or a bigger room", icon: TbStairsUp, service: "home-additions" },
+  { title: "ADU", hint: "a second home on your lot, attached or detached", icon: TbHomePlus, service: "adu-contractor" },
+  { title: "Home Remodel", hint: "kitchen, baths or the whole house", icon: TbHomeEdit, service: "home-remodeling" },
+  { title: "Outdoor Living", hint: "pergolas, patios and outdoor kitchens", icon: TbTrees, service: "outdoor-living" },
+  { title: "Commercial", hint: "a build-out for an office, shop or restaurant", icon: TbBuildingStore, service: "commercial-construction" },
+  { title: "Not Sure Yet", hint: "we'll help you work out what fits", icon: TbHelp, service: null },
 ];
 
-// `label` names the step in its progress tile under the question, one short
-// word so five tiles fit a phone; `optional` adds a light "(optional)" after
-// the question; `lede` is a line under it. The call step books the free
-// phone consultation on Andranik's GoHighLevel calendar
-// (components/Quote/VisitStep): he calls first, then sets a site visit
-// (11-16; the form used to book the site visit). The contact step sends the
-// request, so the lead is in before the optional last step (Andranik's
-// request, 11-16), whose questions are in data/projectDetails.js.
+// The four steps, as Andranik set them out (12-01): Project Type → Location
+// → Contact → Scope, shown as that progress line on every screen. `label` is
+// its name there, `question` the step's heading, `lede` a line under it. The
+// contact step's Continue saves the first three steps as a lead in
+// GoHighLevel; the scope step's "Send Project Details" completes it (the full
+// note, the opportunity and a private callback reminder on his calendar).
+// The scope's questions are in data/projectDetails.js.
 export const ESTIMATE_STEPS = [
-  { id: "project", label: "What", question: "What are you planning?", options: PROJECT_OPTIONS },
-  { id: "location", label: "Where", question: "Where's the property?" },
+  { id: "project", label: "Project Type", question: "What are you building?", options: PROJECT_OPTIONS },
+  { id: "location", label: "Location", question: "Where's the property?" },
+  { id: "contact", label: "Contact", question: "How can we reach you?" },
   {
-    id: "call",
-    label: "When",
-    question: "When can we call you?",
-    lede: "A free phone consultation with our team. If your project's a fit, we set a free site visit after.",
+    id: "scope",
+    label: "Scope",
+    question: "What's the scope?",
+    lede: "The last step: a few words about the project, so we're ready when we call.",
   },
-  { id: "contact", label: "Who", question: "How can we reach you?" },
-  { id: "details", label: "More", question: "Tell us more", optional: true },
 ];
 
 export const findProject = (title) => PROJECT_OPTIONS.find((option) => option.title === title) ?? null;
+
+// The project a service page is about (its address), or null elsewhere.
+export const projectForPath = (pathname) =>
+  PROJECT_OPTIONS.find((option) => option.service && servicePageHref(option.service) === pathname)?.title ?? null;

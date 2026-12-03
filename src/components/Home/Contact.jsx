@@ -60,15 +60,15 @@ export function Line({ icon: Icon, label, value, href, big, external }) {
 export const FORM_CARD = "relative self-start border border-white/10 bg-[#0d0c0b] shadow-[0_40px_100px_-40px_rgba(0,0,0,0.9)]";
 export const FORM_RULE = "h-[2px] bg-gradient-to-r from-third via-third/60 to-transparent";
 
-// Get a free quote: the same step-by-step form as the quote dialog, set in the
+// Start your project: the same step-by-step form as the dialog, set in the
 // page beside the other ways to reach us (HB Links' idea, LeTara's design),
 // on black with the hero's gold glow low on the left. A sent request opens
 // the same thank-you. A service page passes its own `number`, `heading`
 // (its lines) and `intro`.
 export default function Contact({
   number = "05",
-  heading = ["Tell us what", "you're planning."],
-  intro = "A few quick questions, about a minute, and you pick a time for a free phone consultation.",
+  heading = ["Tell us about", "your project."],
+  intro = "Four quick steps, a couple of minutes, and someone from our team calls you for a free phone consultation.",
 }) {
   return (
     <section id="contact" className={`${SECTION} section-dark overflow-clip bg-[#070605] text-neutral-50`}>
@@ -84,7 +84,7 @@ export default function Contact({
       >
         <div className="[grid-area:head]">
           <Reveal>
-            <SectionLabel number={number}>Get a free quote</SectionLabel>
+            <SectionLabel number={number}>Start your project</SectionLabel>
           </Reveal>
           <Reveal as="h2" delay={0.05} className={`mt-5 ${H2}`}>
             <Lines lines={heading} />

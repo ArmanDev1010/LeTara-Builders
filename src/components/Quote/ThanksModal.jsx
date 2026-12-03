@@ -1,12 +1,12 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { TbCalendarEvent, TbCheck, TbPhone } from "react-icons/tb";
+import { TbCheck, TbClock, TbPhone } from "react-icons/tb";
 import { HEX } from "@/components/Navigation/HexButton";
 import ModalShell from "@/components/Quote/ModalShell";
-import { visitDayLong, visitTime } from "@/lib/visitTimes";
 import { BUSINESS, phoneDisplay, phoneHref } from "@/data/business";
 import { PROCESS as STEPS } from "@/data/process";
+import { BEST_TIME_HELP } from "@/data/projectDetails";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -85,26 +85,20 @@ function StepTracker() {
   );
 }
 
-// What happens next with the free phone consultation (11-16: Andranik calls
-// first, then sets a site visit): booked on the calendar (`visit.booked`),
-// picked but not booked (taken in the meantime, or the calendar didn't
-// answer), or no time picked ("call me").
-function nextCallText(visit) {
-  const talk = "you talk through the project, the property and your budget, and if it's a fit, we set a free site visit.";
-  if (visit?.booked) return `Someone from our team calls you at the number you gave us. On the call ${talk}`;
-  if (visit) return `We couldn't hold that time on the calendar, so someone from our team will call the number you gave us to set one that works. Then ${talk}`;
-  return `Someone from our team will call the number you gave us to set a time that works for you. Then ${talk}`;
-}
+// What happens next: the free phone consultation (Andranik calls first, then
+// sets a site visit). Nothing is booked on the site since 12-01: the visitor
+// gave a best time to reach them, or none.
+const NEXT_CALL =
+  "Someone from our team will call the number you gave us. On the call you talk through the project, the property and your budget, and if it's a fit, we set a free site visit.";
 
-// Opens in place of the quote request once it's sent (openThanks in
+// Opens in place of the project request once it's sent (openThanks in
 // context/ModalContext), on white: the thanks and how far along they are;
-// then the steps, and what the next one involves, with the visit's day and
-// time when it's booked. From 1080px the thanks sits left of the steps, the
-// direct line at its foot; below that it all stacks, the direct line last.
-export default function ThanksModal({ name, visit, onClose }) {
+// then the steps, and what the next one involves, with the window they asked
+// to be called in. From 1080px the thanks sits left of the steps, the direct
+// line at its foot; below that it all stacks, the direct line last.
+export default function ThanksModal({ name, bestTime, onClose }) {
   const first = name.trim().split(/\s+/)[0];
   const phone = phoneHref();
-  const booked = Boolean(visit?.booked);
   return (
     <ModalShell
       title="Request received"
@@ -134,8 +128,7 @@ export default function ThanksModal({ name, visit, onClose }) {
             Thanks{first ? `, ${first}` : ""}.
           </h2>
           <p className="mt-4 text-[15.5px] 700:text-[17px] leading-relaxed text-black/55 pointer-events-none">
-            {booked ? "Your phone consultation is on the calendar." : `Step ${DONE} of ${STEPS.length} is done.`} Here&apos;s
-            how the rest goes.
+            Step {DONE} of {STEPS.length} is done. Here&apos;s how the rest goes.
           </p>
         </div>
 
@@ -154,18 +147,16 @@ export default function ThanksModal({ name, visit, onClose }) {
             <h3 className="mt-3 font-display uppercase text-[28px] 700:text-[32px] leading-none tracking-[0.01em]">
               {STEPS[DONE].label}
             </h3>
-            {booked && (
-              <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="flex items-center gap-2 text-[16px] 700:text-[17px] font-semibold text-neutral-950">
-                  <TbCalendarEvent aria-hidden="true" className="shrink-0 text-[20px] text-third" />
-                  <span>
-                    {visitDayLong(visit.slot)} at <span className="whitespace-nowrap">{visitTime(visit.slot)}</span>
-                  </span>
+            {bestTime && (
+              <p className="mt-4 flex items-start gap-2 text-[16px] 700:text-[17px] font-semibold text-neutral-950">
+                <TbClock aria-hidden="true" className="shrink-0 mt-[3px] text-[19px] text-third" />
+                <span>
+                  {bestTime}
+                  <span className="block mt-0.5 text-[13.5px] font-normal text-black/50">{BEST_TIME_HELP}</span>
                 </span>
-                <span className="font-script text-[11px] uppercase tracking-[0.14em] text-black/45">Pacific time</span>
               </p>
             )}
-            <p className="mt-3 text-[15px] 700:text-[16px] leading-relaxed text-black/65">{nextCallText(visit)}</p>
+            <p className="mt-3 text-[15px] 700:text-[16px] leading-relaxed text-black/65">{NEXT_CALL}</p>
           </motion.div>
         </div>
 

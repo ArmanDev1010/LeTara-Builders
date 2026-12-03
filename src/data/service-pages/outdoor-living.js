@@ -116,13 +116,13 @@ const outdoorLiving = {
 
   process: {
     heading: ["Five steps,", "every outdoor build."],
-    intro: "How an outdoor project goes with us, from the first call to the first evening out.",
+    intro: "How an outdoor project goes with us, from the first call to the first evening out. We design it with you, or build from plans you already have.",
     steps: [
-      "Tell us how you'd like to use the yard, and pick a time for a free phone consultation.",
+      "Tell us how you'd like to use the yard, and the best time to reach you.",
       "We talk through the spaces you want, the yard and your budget. If it's a fit, we set a free site visit.",
       "We walk the yard, note its sun, slope and access, and talk through where each space should go.",
       "A clear quote for the outdoor spaces, structures, utilities and hardscape included.",
-      "We design the spaces and choose materials with you, get permits for the structures and lines that need them, then build it from the footings to the lighting.",
+      "We design the spaces and choose materials with you, or work from your plans, get permits for the structures and lines that need them, then build it from the footings to the lighting.",
     ],
   },
 
@@ -138,7 +138,7 @@ const outdoorLiving = {
     {
       question: "How much does a pergola or outdoor kitchen cost in Los Angeles?",
       answer:
-        "It depends on the size, the materials and the utilities involved: an outdoor kitchen with gas, power and water costs more than a pergola over an existing patio. We price your project after seeing the yard. {{Get a free quote}}",
+        "It depends on the size, the materials and the utilities involved: an outdoor kitchen with gas, power and water costs more than a pergola over an existing patio. We price your project after seeing the yard. {{Start your project}}",
     },
     {
       question: "Do I need a permit for a pergola or patio cover?",
@@ -176,7 +176,7 @@ const outdoorLiving = {
 
   quote: {
     heading: ["Ready to use", "your yard?"],
-    intro: "A few quick questions, about a minute, and you pick a time for a free phone consultation.",
+    intro: "Four quick steps, a couple of minutes, and someone from our team calls you for a free phone consultation.",
   },
 };
 

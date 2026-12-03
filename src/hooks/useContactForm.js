@@ -6,10 +6,10 @@ import toast from "react-hot-toast";
 
 // The quote form's fields (react-hook-form) and its send to /api/contact.
 // `extraData` is sent along with the fields (the answers that aren't inputs:
-// the project, the call time); `onSent(result, data)` runs once it's in,
-// with the API's reply ({ booked, ref }). Since 11-16 the form sends at its
-// contact step and carries on to an optional last step, so the thank-you is
-// the form's to open, not this hook's. `onInvalid(errors, event)` runs after
+// the project, the best time to call); `onSent(result, data)` runs once it's
+// in, with the API's reply ({ ref }). The form sends at its contact step and
+// carries on to its last step, Scope, so the thank-you is the form's to open,
+// not this hook's. `onInvalid(errors, event)` runs after
 // a send turned away for a field (the form brings the field into view and
 // focuses it itself, so react-hook-form doesn't).
 export function useContactForm({ defaultValues, extraData, onSent, onInvalid: onInvalidField } = {}) {

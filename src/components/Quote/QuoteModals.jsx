@@ -7,9 +7,10 @@ import ModalShell from "@/components/Quote/ModalShell";
 import EstimateForm from "@/components/Quote/EstimateForm";
 import ThanksModal from "@/components/Quote/ThanksModal";
 
-// The quote request and, once it's sent, the thank-you in its place (see
+// The project request and, once it's sent, the thank-you in its place (see
 // openThanks in context/ModalContext). Mounted once, in the root layout, so
-// any "Get a Free Quote" button anywhere opens the same one. The page
+// every "Start Your Project" button anywhere opens the same one (Andranik,
+// 12-01). The page
 // underneath doesn't scroll while either is open, or while the navbar's phone
 // menu is (this is the one place that locks it).
 //
@@ -50,8 +51,8 @@ export default function QuoteModals() {
       {showModal && (
         <ModalShell
           key="quote"
-          title="Get a Free Quote"
-          aside="Takes about a minute"
+          title="Tell us about your project"
+          aside="Takes a couple of minutes"
           labelId="quote-title"
           onClose={toggleModal}
           className="max-w-[1000px]"
@@ -59,7 +60,7 @@ export default function QuoteModals() {
           <EstimateForm />
         </ModalShell>
       )}
-      {showThanks && <ThanksModal key="thanks" name={thanks.name} visit={thanks.visit} onClose={closeThanks} />}
+      {showThanks && <ThanksModal key="thanks" name={thanks.name} bestTime={thanks.bestTime} onClose={closeThanks} />}
     </AnimatePresence>
   );
 }

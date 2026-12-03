@@ -97,13 +97,13 @@ const homeAdditions = {
 
   process: {
     heading: ["Five steps,", "every addition."],
-    intro: "How an addition goes with us, from the first call to the new room.",
+    intro: "How an addition goes with us, from the first call to the new room. We design it with you, or build from plans you already have.",
     steps: [
-      "Tell us what the house is missing, a bedroom, a bigger kitchen or a family room, and pick a time for a free phone consultation.",
+      "Tell us what the house is missing (a bedroom, a bigger kitchen, a family room) and the best time to reach you.",
       "We talk through what you'd like to add, the house and your budget. If it's a fit, we set a free site visit.",
       "We measure the house and the lot, look at where the addition ties in and check what your zone lets you add, before anything is drawn.",
       "A clear quote for the addition, including the work where it joins the existing house.",
-      "We design the addition to match the house and take it through engineering and plan check, then build it, tie it in, and walk it with you at the final inspection.",
+      "We design the addition to match the house, or work from plans you bring, take it through engineering and plan check, then build it, tie it in, and walk it with you at the final inspection.",
     ],
   },
 
@@ -119,7 +119,7 @@ const homeAdditions = {
     {
       question: "How much does a home addition cost in Los Angeles?",
       answer:
-        "It depends on the size, the foundation, how the new roof ties into the old one, the work where the addition joins the house, and the finishes. We price your addition after seeing the house. {{Get a free quote}}",
+        "It depends on the size, the foundation, how the new roof ties into the old one, the work where the addition joins the house, and the finishes. We price your addition after seeing the house. {{Start your project}}",
     },
     {
       question: "Can we live in the house during an addition?",
@@ -157,7 +157,7 @@ const homeAdditions = {
 
   quote: {
     heading: ["Ready to add", "more room?"],
-    intro: "A few quick questions, about a minute, and you pick a time for a free phone consultation.",
+    intro: "Four quick steps, a couple of minutes, and someone from our team calls you for a free phone consultation.",
   },
 };
 

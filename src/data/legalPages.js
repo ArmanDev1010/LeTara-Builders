@@ -10,14 +10,14 @@ export const LEGAL_PAGES = [
   {
     label: "Privacy Policy",
     slug: "privacy-policy",
-    updated: "2026-11-16",
+    updated: "2026-12-02",
     description:
       "What LeTara Builders collects through letarabuilders.com and when you contact us, how we use and share it, and the choices you have.",
   },
   {
     label: "Terms of Service",
     slug: "terms-of-service",
-    updated: "2026-11-16",
+    updated: "2026-12-02",
     description:
       "The terms for using letarabuilders.com, the website of LeTara Builders, Inc., a licensed California general contractor.",
   },

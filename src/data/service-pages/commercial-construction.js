@@ -116,13 +116,13 @@ const commercialConstruction = {
 
   process: {
     heading: ["Five steps,", "every build-out."],
-    intro: "How a commercial project goes with us, from the first call to the day you open.",
+    intro: "How a commercial project goes with us, from the first call to the day you open. We design the space with you, or build from your architect's plans.",
     steps: [
-      "Tell us about the space and the business, and pick a time for a free phone consultation.",
+      "Tell us about the space and the business, and the best time to reach you.",
       "We talk through the space, the business and your budget. If it's a fit, we set a free site visit.",
       "We walk the space with you, read what the lease asks of the work and check what the city will review, before anything is drawn.",
       "A clear quote for the build-out, so you can plan the opening.",
-      "We design the layout around how the business runs and take it through plan check, then build it, schedule the inspections, and walk it with you before you open.",
+      "We design the layout around how the business runs, or build from your architect's plans, take it through plan check, then build it, schedule the inspections, and walk it with you before you open.",
     ],
   },
 
@@ -138,7 +138,7 @@ const commercialConstruction = {
     {
       question: "How much does a commercial build-out cost in Los Angeles?",
       answer:
-        "It depends on the space you start with, what the business needs (a kitchen, restrooms, a new storefront), what the city requires and the finishes. We price it after seeing the space. {{Get a free quote}}",
+        "It depends on the space you start with, what the business needs (a kitchen, restrooms, a new storefront), what the city requires and the finishes. We price it after seeing the space. {{Start your project}}",
     },
     {
       question: "Do I need a permit for a tenant improvement?",
@@ -176,7 +176,7 @@ const commercialConstruction = {
 
   quote: {
     heading: ["Building out", "a space?"],
-    intro: "A few quick questions, about a minute, and you pick a time for a free phone consultation.",
+    intro: "Four quick steps, a couple of minutes, and someone from our team calls you for a free phone consultation.",
   },
 };
 

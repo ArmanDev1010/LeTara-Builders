@@ -11,7 +11,7 @@ import { phoneDisplay, phoneHref } from "@/data/business";
 import { FAQS } from "@/data/faq";
 import { buildFAQSchema } from "@/lib/seo";
 
-// An answer, where "{{Get a free quote}}" is a button that opens the quote
+// An answer, where "{{Start your project}}" is a button that opens the quote
 // request (the price questions end with one: no prices on the page, the
 // user's call on HB Links). The schema reads it as plain words (plainAnswer).
 function Answer({ text }) {

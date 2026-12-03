@@ -113,7 +113,7 @@ export default function ModalShell({ title, aside, labelId, onClose, tone = "dar
       />
       {/* On a phone, as HB Links' is: 16px round it and at most 90% of the
           height, only as tall as the step (the user found it too tall). From
-          550px, 12px above and below, so a tall step (the visit calendar)
+          550px, 12px above and below, so a tall step (the scope)
           uses the whole height before it has to scroll. */}
       <div className="relative z-10 h-full w-full flex items-center justify-center p-4 550:px-6 550:py-3 pointer-events-none">
         <motion.div

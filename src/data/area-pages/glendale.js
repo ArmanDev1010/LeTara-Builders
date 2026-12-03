@@ -70,7 +70,7 @@ const glendale = {
     {
       question: "What does a project in Glendale cost?",
       answer:
-        "It depends on the size, the scope and the finishes you choose, so we price each project after seeing the property and talking it through with you. {{Get a free quote}}",
+        "It depends on the size, the scope and the finishes you choose, so we price each project after seeing the property and talking it through with you. {{Start your project}}",
     },
   ],
 };

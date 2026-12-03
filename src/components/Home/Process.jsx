@@ -63,7 +63,7 @@ function Step({ step, index, lit }) {
 export default function Process({
   number = "03",
   heading = ["Five steps,", "one team."],
-  intro = "How a project goes with us, from the first call to the final walkthrough.",
+  intro = "How a project goes with us, from the first call to the final walkthrough. We design it with you, or build from plans you already have.",
   steps,
 }) {
   const list = steps ? PROCESS.map((step, i) => ({ ...step, text: steps[i] ?? step.text })) : PROCESS;

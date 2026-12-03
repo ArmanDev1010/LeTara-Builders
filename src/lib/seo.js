@@ -106,7 +106,7 @@ export function buildContactPageSchema({ title, description, path }) {
   };
 }
 
-// An FAQ answer as plain text: "{{Get a free quote}}" (a button on the
+// An FAQ answer as plain text: "{{Start your project}}" (a button on the
 // page, see Home/FAQ) becomes its words.
 export const plainAnswer = (answer) => answer.replace(/\{\{(.+?)\}\}/g, "$1.");
 

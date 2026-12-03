@@ -1,21 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { TbArrowLeft, TbArrowRight, TbCheck, TbPhone } from "react-icons/tb";
 
-import DetailsStep from "@/components/Quote/DetailsStep";
-import VisitStep from "@/components/Quote/VisitStep";
+import Dropdown from "@/components/Quote/Dropdown";
+import ScopeStep from "@/components/Quote/ScopeStep";
 import ArrowButton from "@/components/UI/ArrowButton";
 import { FormLegalNote, SmsConsent } from "@/components/UI/FormConsent";
 import { useModal } from "@/context/ModalContext";
 import { useContactForm } from "@/hooks/useContactForm";
-import { forgetVisitSlots, loadVisitSlots } from "@/hooks/useVisitSlots";
-import { EMAIL_PATTERN, STREET_PATTERN, ZIP_PATTERN, isCaliforniaZip } from "@/lib/fields";
+import { EMAIL_PATTERN, ZIP_PATTERN, isCaliforniaZip } from "@/lib/fields";
 import { PHONE_PATTERN, formatPhoneInput } from "@/lib/phone";
-import { visitDay, visitNumericDay, visitTime, visitTimeShort } from "@/lib/visitTimes";
 import { BUSINESS, phoneDisplay, phoneHref } from "@/data/business";
-import { ESTIMATE_STEPS, findProject } from "@/data/estimate";
+import { ESTIMATE_STEPS, projectForPath } from "@/data/estimate";
+import { BEST_TIMES, BEST_TIME_HELP } from "@/data/projectDetails";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -26,17 +26,12 @@ const ADVANCE_DELAY = 260;
 // clear of the floating navbar (as the sections' scroll-mt-24).
 const PAGE_NAV_CLEAR = 96;
 
-// `call`: the picked slot for the phone consultation (an ISO time), "later"
-// for "call me to set a time", or null before the step's answered.
-// The address and contact steps are form fields instead (react-hook-form).
-const EMPTY_ANSWERS = { project: null, call: null };
-
-// The step after the request is sent (the contact step sends it): from there
-// the earlier steps can't be changed.
-const DETAILS = 4;
+// The last step, Scope: shown once the first three are saved, and from then
+// on the earlier steps can't be changed.
+const SCOPE = ESTIMATE_STEPS.findIndex((s) => s.id === "scope");
 
 // Each field step's fields, checked before moving on from it.
-const STEP_FIELDS = { location: ["street", "city", "zip"], contact: ["name", "phone", "mail"] };
+const STEP_FIELDS = { location: ["street", "suite", "city", "zip"], contact: ["name", "phone", "mail"] };
 
 const slide = {
   enter: (direction) => ({ opacity: 0, x: direction * 28 }),
@@ -72,7 +67,7 @@ const KEYBOARD_BAR = 64;
 
 // Brings a field to the middle of what shows of the form: inside its scroll
 // box (the dialog's body; on the page, the screen under the navbar), above
-// the held Send button, and above a phone's keyboard and its bar.
+// the held button, and above a phone's keyboard and its bar.
 // `onlyIfHidden` leaves it where it is if it's already in that room.
 // 11-17: the user sent with the email empty on an iPhone and couldn't tell
 // what was missing: the plain focus scrolled it only just into view, under
@@ -102,8 +97,8 @@ function revealField(field, { onlyIfHidden = false } = {}) {
 // 16px at least, on every text field: an iPhone zooms the page in on a field
 // smaller than that as it's tapped, and stays zoomed when the keyboard
 // closes (the user caught it: the page stuck zoomed in, swipes moving the
-// page behind the dialog). Kept clear of the held Send button when the
-// keyboard moves between them (scroll-mb).
+// page behind the dialog). Kept clear of the held button when the keyboard
+// moves between them (scroll-mb).
 const inputClasses =
   "scroll-mb-40 w-full h-12 bg-white/[0.04] border-b px-4 text-[16px] text-neutral-50 outline-none placeholder:text-white/30 transition-colors duration-200";
 const borderFor = (error) => (error ? "border-red-400" : "border-white/20 focus:border-third");
@@ -142,10 +137,14 @@ function OptionCard({ option, selected, onSelect }) {
 // The <label> wraps its input, which ties the two together for screen
 // readers without an id (the form could be on a page and in the dialog at
 // once, and generated ids don't stay stable between server and client).
-function Field({ label, error, className = "", children }) {
+// `optional` says so beside the label.
+function Field({ label, error, optional = false, className = "", children }) {
   return (
     <label className={`block min-w-0 ${className}`}>
-      <span className="block font-script text-[12px] uppercase tracking-[0.12em] text-white/55">{label}</span>
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="font-script text-[12px] uppercase tracking-[0.12em] text-white/55">{label}</span>
+        {optional && <span className="shrink-0 text-[11.5px] text-white/30">optional</span>}
+      </span>
       {children}
       {error && <span className="block mt-1 text-xs text-red-400">{error.message}</span>}
     </label>
@@ -156,8 +155,8 @@ function Field({ label, error, className = "", children }) {
 // and `onContinue` checks the fields before moving on. `submit` names the
 // button instead, `busy` disables it while it sends, and `after` goes
 // under it. `sticky` holds the button (and `after`) at the foot of the
-// dialog, or of the screen on the page, while the fields scroll, as the last
-// step's are, so it's always in sight (11-17, the user asked).
+// dialog, or of the screen on the page, while the fields scroll, so it's
+// always in sight (11-17, the user asked).
 function StepForm({ onContinue, submit = "Continue", busy = false, after, sticky = false, children }) {
   const button = (
     <ArrowButton type="submit" disabled={busy} className={`${sticky ? "" : "mt-6"} max-550:w-full`}>
@@ -188,10 +187,11 @@ function StepForm({ onContinue, submit = "Continue", busy = false, after, sticky
   );
 }
 
-// The property's whole address (the user asked for it, 11-09): street with
-// the house number, city and a California ZIP, all required. The state is
-// California. One row where there's room, else the street above city and ZIP.
-// The names and autocomplete tokens let browsers fill it in.
+// Where the project is (Andranik, 12-01): the city and a California ZIP
+// required, the street address and suite optional. The state is California.
+// One row of four where there's room; else street and suite, then city and
+// ZIP; on a phone one under another. The names and autocomplete tokens let
+// browsers fill it in.
 function LocationStep({ form, onContinue }) {
   const {
     register,
@@ -199,22 +199,28 @@ function LocationStep({ form, onContinue }) {
   } = form;
   return (
     <StepForm onContinue={onContinue}>
-      <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] @min-[720px]:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_9rem] gap-x-4 gap-y-5">
-        <Field label="Street address" error={errors.street} className="col-span-2 @min-[720px]:col-span-1">
+      <div className="grid grid-cols-1 @min-[520px]:grid-cols-[minmax(0,1fr)_10rem] @min-[760px]:grid-cols-[minmax(0,2fr)_10rem_minmax(0,1.3fr)_8.5rem] gap-x-4 gap-y-5">
+        <Field label="Street address" optional error={errors.street}>
           <input
-            {...register("street", {
-              required: "The street address is required.",
-              pattern: { value: STREET_PATTERN, message: "Please start with the house number, e.g. 12345 Main St." },
-            })}
+            {...register("street")}
             type="text"
             autoComplete="address-line1"
             placeholder="House number and street"
             className={`mt-1.5 ${inputClasses} ${borderFor(errors.street)}`}
           />
         </Field>
+        <Field label="Suite" optional error={errors.suite}>
+          <input
+            {...register("suite")}
+            type="text"
+            autoComplete="address-line2"
+            placeholder="Suite or unit"
+            className={`mt-1.5 ${inputClasses} ${borderFor(errors.suite)}`}
+          />
+        </Field>
         <Field label="City" error={errors.city}>
           <input
-            {...register("city", { required: "The city is required." })}
+            {...register("city", { required: "The city is required.", validate: (city) => city.trim() !== "" || "The city is required." })}
             type="text"
             autoComplete="address-level2"
             placeholder="City"
@@ -241,15 +247,16 @@ function LocationStep({ form, onContinue }) {
   );
 }
 
-// Name, phone and email, all required, with the optional text opt-in in a
-// box under the phone field on a phone (under the row where they sit side by
-// side): three across where there's room, else the name above phone and
-// email. Its button sends the request (Andranik, 11-16: the lead is in
-// GoHighLevel before the optional last step). The phone shapes itself into
-// (747) 777-7777 as it's typed (lib/phone, as on HB Links). `lt_check` is a
-// field people never see or reach: only a bot fills it in, and the API
-// route quietly drops those requests (there's no CAPTCHA).
-function ContactStep({ form }) {
+// Full name, phone and email, all required; under the phone, the optional
+// "Best time to reach you" (Andranik, 12-01), and the optional text opt-in in
+// a box of its own. On a phone one under another; where there's room, the
+// name and email across the top, the phone and the best time under them, the
+// opt-in across the foot. Its Continue saves the first three steps as a lead
+// before the scope (his spec). The phone shapes itself into (747) 777-7777 as
+// it's typed (lib/phone, as on HB Links). `lt_check` is a field people never
+// see or reach: only a bot fills it in, and the API route quietly drops
+// those requests (there's no CAPTCHA).
+function ContactStep({ form, bestTime, onBestTime }) {
   const {
     register,
     handleFormSubmit,
@@ -263,26 +270,22 @@ function ContactStep({ form }) {
   return (
     <StepForm
       onContinue={handleFormSubmit}
-      submit={isSubmitting ? "Sending…" : "Send my request"}
+      submit={isSubmitting ? "Saving…" : "Continue"}
       busy={isSubmitting}
       after={<FormLegalNote dark className="mt-3 short:mt-2" />}
       sticky
     >
-      <div className="grid grid-cols-1 @min-[520px]:grid-cols-2 @min-[760px]:grid-cols-3 gap-x-4 gap-y-5 short:gap-y-3">
-        <Field label="Name" error={errors.name} className="@min-[520px]:col-span-2 @min-[760px]:col-span-1">
+      <div className="grid grid-cols-1 @min-[520px]:grid-cols-2 gap-x-4 gap-y-5 short:gap-y-3">
+        <Field label="Full name" error={errors.name}>
           <input
-            {...register("name", { required: "Your name is required." })}
+            {...register("name", { required: "Your name is required.", validate: (name) => name.trim() !== "" || "Your name is required." })}
             type="text"
             autoComplete="name"
-            placeholder="Your name"
+            placeholder="Your full name"
             className={`mt-1.5 ${inputClasses} ${borderFor(errors.name)}`}
           />
         </Field>
-        <Field
-          label="Phone"
-          error={errors.phone}
-          className="@min-[520px]:row-start-2 @min-[520px]:col-start-1 @min-[760px]:row-start-1 @min-[760px]:col-start-2"
-        >
+        <Field label="Phone" error={errors.phone} className="@min-[520px]:row-start-2 @min-[520px]:col-start-1">
           <input
             {...phoneField}
             onChange={(event) => {
@@ -296,20 +299,19 @@ function ContactStep({ form }) {
             className={`mt-1.5 ${inputClasses} ${borderFor(errors.phone)}`}
           />
         </Field>
-        {/* the text opt-in right under the phone field, in the way while
-            filling in on a phone (11-17: under the email, the held Send
-            button covered it and the user sent without seeing it); under the
-            whole row where the fields sit side by side */}
-        <SmsConsent
-          register={register}
-          dark
-          className="@min-[520px]:row-start-3 @min-[520px]:col-span-2 @min-[760px]:row-start-2 @min-[760px]:col-span-3"
-        />
-        <Field
-          label="Email"
-          error={errors.mail}
-          className="@min-[520px]:row-start-2 @min-[520px]:col-start-2 @min-[760px]:row-start-1 @min-[760px]:col-start-3"
-        >
+        <div className="@min-[520px]:row-start-2 @min-[520px]:col-start-2">
+          <Dropdown
+            id="best-time"
+            label="Best time to reach you"
+            options={BEST_TIMES.map((time) => time.value)}
+            value={bestTime}
+            onChange={(value) => onBestTime(value ?? "")}
+            optional
+            placeholder="No preference"
+            help={BEST_TIME_HELP}
+          />
+        </div>
+        <Field label="Email" error={errors.mail} className="@min-[520px]:row-start-1 @min-[520px]:col-start-2">
           <input
             {...register("mail", {
               required: "Your email is required.",
@@ -322,6 +324,7 @@ function ContactStep({ form }) {
             className={`mt-1.5 ${inputClasses} ${borderFor(errors.mail)}`}
           />
         </Field>
+        <SmsConsent register={register} dark className="@min-[520px]:col-span-2" />
       </div>
       <div aria-hidden="true" className="sr-only">
         <input type="text" tabIndex={-1} autoComplete="off" {...register("lt_check")} />
@@ -330,141 +333,51 @@ function ContactStep({ form }) {
   );
 }
 
-// The call's answer in its tile, on two lines (day, then time) so the time
-// is never cut off: "11/12 / 10:30a" in a narrow tile, "Tue, Nov 12 /
-// 10:30 AM" where there's room.
-function VisitTileValue({ visit }) {
-  if (visit === "later") {
-    return (
-      <>
-        <span className="@min-[480px]:hidden">Call me</span>
-        <span className="@max-[480px]:hidden">We&apos;ll call</span>
-      </>
-    );
-  }
+// The progress, as Andranik asked (12-01), the same on every screen: the four
+// steps in a row, "Project Type → Location → Contact → Scope", in the
+// typewriter face. The step being answered is gold and underlined, the ones
+// done are white (with a check where there's room), the rest pale. A step
+// already reached goes back to it, until the first three are saved. It lays
+// itself out by the form's own width (@container), not the screen's: the
+// form is also in the homepage's narrower contact column.
+function StepProgress({ step, reached, locked, onJump }) {
   return (
-    <>
-      <span className="block truncate">
-        <span className="@min-[580px]:hidden">{visitNumericDay(visit)}</span>
-        <span className="@max-[580px]:hidden">{visitDay(visit)}</span>
-      </span>
-      <span className="block truncate">
-        <span className="@min-[580px]:hidden">{visitTimeShort(visit)}</span>
-        <span className="@max-[580px]:hidden">{visitTime(visit)}</span>
-      </span>
-    </>
-  );
-}
-
-// The progress, as a tile per step under the question (the user's design):
-// each one's top edge is the progress line, gold up to the step being
-// answered, and inside is that step's answer as it comes in, a gold check
-// once it's done. A tile already reached goes back to that step. The tiles
-// size themselves by the row's own width (@container), not the screen's: the
-// form is also in the homepage's narrower contact column. Narrow, the answers
-// truncate (a tap still opens the step), the check sits on the tile's top
-// edge, and "Optional" is a dash.
-function StepTiles({ values, step, reached, locked, onJump }) {
-  return (
-    <ol aria-label="Your request" className="@container mt-5 short:mt-3 grid grid-cols-5 gap-1.5 550:gap-2">
-      {ESTIMATE_STEPS.map((s, i) => {
-        const value = values[s.id];
-        const current = i === step;
-        const done = !current && i < reached && (Boolean(value) || s.optional);
-        const twoLines = s.id === "call" && value;
-        return (
-          <li key={s.id} className="min-w-0">
-            <button
-              type="button"
-              onClick={() => onJump(i)}
-              disabled={i > reached || i < locked || current}
-              aria-current={current ? "step" : undefined}
-              className={`group relative flex flex-col justify-start w-full h-full text-left border px-1.5 @min-[400px]:px-2 @min-[480px]:px-3.5 pt-3 pb-2.5 transition-colors duration-300 disabled:cursor-default enabled:cursor-pointer ${
-                current
-                  ? "border-third/45 bg-third/[0.07]"
-                  : done
-                    ? "border-white/15 bg-white/[0.03] enabled:hover:border-white/35"
-                    : "border-white/[0.08]"
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`absolute -inset-x-px -top-px h-[3px] transition-colors duration-500 ${
-                  i <= step || done ? "bg-third" : "bg-white/12"
-                }`}
-              />
-              {/* narrow, the check sits on the tile's top edge, leaving the label room */}
-              {done && (
-                <span
-                  aria-hidden="true"
-                  className="@min-[480px]:hidden absolute -top-[6px] right-1.5 grid place-items-center w-[14px] h-[14px] bg-third text-neutral-950"
-                >
-                  <TbCheck className="text-[11px]" />
-                </span>
+    <div className="@container mt-4 short:mt-3">
+      <ol
+        aria-label="Progress"
+        className="flex flex-wrap items-center gap-x-1 @min-[340px]:gap-x-1.5 @min-[440px]:gap-x-2.5 gap-y-1 font-script uppercase text-[10.5px] tracking-[0.02em] @min-[340px]:tracking-[0.04em] @min-[440px]:text-[12px] @min-[440px]:tracking-[0.12em]"
+      >
+        {ESTIMATE_STEPS.map((s, i) => {
+          const current = i === step;
+          const done = i < reached && !current;
+          const open = i <= reached && !current && i >= locked;
+          return (
+            <Fragment key={s.id}>
+              {i > 0 && (
+                <li aria-hidden="true" className="text-white/25 pointer-events-none">
+                  →
+                </li>
               )}
-              <span className="flex items-center justify-between gap-1 font-script uppercase text-[9.5px] tracking-[0.06em] @min-[480px]:text-[11px] @min-[480px]:tracking-[0.14em] text-white/45">
-                <span className="truncate">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onJump(i)}
+                  disabled={!open}
+                  aria-current={current ? "step" : undefined}
+                  className={`relative flex items-center gap-1 py-1 whitespace-nowrap transition-colors duration-200 disabled:cursor-default enabled:cursor-pointer ${
+                    current ? "text-third font-bold" : done ? "text-white/80 enabled:hover:text-third" : "text-white/30"
+                  }`}
+                >
+                  {done && <TbCheck aria-hidden="true" className="@max-[440px]:hidden shrink-0 text-third text-[13px]" />}
                   {s.label}
                   {done && <span className="sr-only"> (done)</span>}
-                </span>
-                {done && <TbCheck aria-hidden="true" className="@max-[480px]:hidden shrink-0 text-third text-[14px]" />}
-              </span>
-              <span
-                className={`mt-1 break-words text-[12px] leading-tight @min-[480px]:text-[14px] @min-[480px]:leading-normal transition-colors duration-200 ${
-                  twoLines ? "" : "line-clamp-2 @min-[480px]:[-webkit-line-clamp:1]"
-                } ${value ? "font-semibold text-neutral-50 group-enabled:group-hover:text-third" : "text-white/25"}`}
-              >
-                {value ||
-                  (current ? (
-                    <>
-                      <span className="@max-[480px]:hidden">Answering…</span>
-                      <span className="@min-[480px]:hidden">Now</span>
-                    </>
-                  ) : s.optional ? (
-                    <>
-                      <span className="@max-[480px]:hidden">Optional</span>
-                      <span className="@min-[480px]:hidden">—</span>
-                    </>
-                  ) : (
-                    "—"
-                  ))}
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
-// On a phone, in place of the tiles (the user preferred HB Links' phone
-// version, with nothing showing what's still to come): the answers so far on
-// one line across the top, each tappable to go back to its step. Hidden
-// until there's a first answer.
-function YourPicks({ picks, step, onJump }) {
-  if (!picks.length) return null;
-  return (
-    <div className="550:hidden px-5 py-3 border-b border-white/10 bg-white/[0.03]">
-      <p className="font-script text-[10.5px] uppercase tracking-[0.16em] text-white/45 pointer-events-none">
-        Your picks <span className="normal-case tracking-normal text-white/30">· tap one to change it</span>
-      </p>
-      <p className="mt-1 text-[14px] font-semibold leading-relaxed">
-        {picks.map((pick, i) => (
-          <span key={pick.index}>
-            {i > 0 && <span className="font-normal text-white/30 pointer-events-none"> · </span>}
-            <button
-              type="button"
-              onClick={() => onJump(pick.index)}
-              aria-current={pick.index === step ? "step" : undefined}
-              className={`inline text-left break-words underline decoration-dotted underline-offset-4 transition-colors duration-200 cursor-pointer hover:text-third hover:decoration-third ${
-                pick.index === step ? "text-third decoration-third" : "text-neutral-50 decoration-white/30"
-              }`}
-            >
-              {pick.value}
-            </button>
-          </span>
-        ))}
-      </p>
+                  {current && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-third" />}
+                </button>
+              </li>
+            </Fragment>
+          );
+        })}
+      </ol>
     </div>
   );
 }
@@ -493,33 +406,43 @@ function TalkStrip() {
   );
 }
 
-// The five-step quote request (what, where, when, who, then more), the
-// same mechanics as HB Links' estimate form in LeTara's dress: each question
-// is a "Part N of 5" (it read "Scene" until 11-28, when the user asked for
-// "Part"), a pick moves straight on, and the tiles under the question
-// fill in with the answers as they come. "When" books the free phone
-// consultation on Andranik's GoHighLevel calendar; its times start loading as
-// soon as a project is picked. "Who" sends the request, so the lead is in
-// even if the visitor stops there (Andranik, 11-16); "Tell us more" then adds
-// answers, words and files to it (Quote/DetailsStep), or is skipped, and the
-// thank-you opens. Steps and options live in data/estimate.js and
-// data/projectDetails.js. The quote dialog and the homepage's contact
-// section both use it; the section sets `talk={false}`, its phone number
-// already being beside it.
+// The project request, as Andranik set it out (12-01), in four steps:
+// Project Type (one pick, which moves straight on; on a service page that
+// service is picked already and can be changed), Location, Contact (whose
+// Continue saves those three steps as a lead in GoHighLevel, so it's there
+// even if the visitor stops), then Scope (Quote/ScopeStep), whose "Send
+// Project Details" completes the lead and opens the thank-you. No calendar:
+// the visitor gives a best time to reach them, and the call is set on
+// Andranik's side. Steps and options live in data/estimate.js and
+// data/projectDetails.js. The dialog and the pages' contact sections both
+// use it; a section sets `talk={false}`, its phone number already being
+// beside it.
 export default function EstimateForm({ talk = true }) {
   const { openThanks } = useModal();
+  const pathname = usePathname();
+  const preselected = projectForPath(pathname);
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0); // the furthest step reached
   const [direction, setDirection] = useState(1);
-  const [answers, setAnswers] = useState(EMPTY_ANSWERS);
-  const [sent, setSent] = useState(null); // the API's reply once the request is in: { ref, booked }
+  const [project, setProject] = useState(preselected);
+  const [bestTime, setBestTime] = useState("");
+  const [sent, setSent] = useState(null); // the API's reply once the first three steps are in: { ref }
   const cardRef = useRef(null);
   const advanceTimer = useRef(null);
   const hasMoved = useRef(false);
 
-  const total = ESTIMATE_STEPS.length;
   const current = ESTIMATE_STEPS[step];
-  const project = findProject(answers.project);
+  // on a service page, a line saying its service is picked already (on a
+  // phone the Continue link is below the options, out of sight)
+  const lede =
+    current.id === "project" && preselected && project === preselected
+      ? `We've picked ${preselected} for you. Tap it to continue, or choose another.`
+      : current.lede;
+
+  // a new service page, before anything's been answered: its service picked
+  useEffect(() => {
+    if (!hasMoved.current) setProject(preselected);
+  }, [preselected]);
 
   const goTo = (index) => {
     clearTimeout(advanceTimer.current);
@@ -529,12 +452,11 @@ export default function EstimateForm({ talk = true }) {
     setReached((r) => Math.max(r, index));
   };
 
-  const slot = answers.call && answers.call !== "later" ? answers.call : null;
   const form = useContactForm({
-    extraData: { service: answers.project, slot },
+    extraData: { service: project, bestTime },
     onSent: (result) => {
-      setSent({ ref: result?.ref ?? null, booked: Boolean(result?.booked) });
-      goTo(DETAILS);
+      setSent({ ref: result?.ref ?? null });
+      goTo(SCOPE);
     },
     // the first field it was turned away for, in view and focused
     onInvalid: (errors, event) => {
@@ -545,45 +467,32 @@ export default function EstimateForm({ talk = true }) {
       field.focus({ preventScroll: true });
     },
   });
-  // the last step done or skipped: the thank-you (naming the call when it made
-  // it onto the calendar), and the form starts over
+  // the scope sent: the thank-you, and the form starts over
   const finish = () => {
-    openThanks({ name: form.getValues("name") ?? "", visit: slot ? { slot, booked: Boolean(sent?.booked) } : null });
+    openThanks({ name: form.getValues("name") ?? "", bestTime });
     form.reset();
-    forgetVisitSlots();
-    setAnswers(EMPTY_ANSWERS);
+    setProject(preselected);
+    setBestTime("");
     setSent(null);
     setReached(0);
     goTo(0);
   };
-  const watched = (field) => (form.watch(field) ?? "").trim().replace(/\s+/g, " ");
-  const [name, phone] = [watched("name"), watched("phone")];
-  const values = {
-    project: project?.title,
-    location: [watched("street"), watched("city")].filter(Boolean).join(", "),
-    call: answers.call ? <VisitTileValue visit={answers.call} /> : null,
-    contact: [name, phone].filter(Boolean).join(" · "),
-    details: null,
-  };
 
-  // a pick (a project, a visit time) shows, then moves on
-  const pickAndAdvance = (key, value) => {
-    setAnswers((prev) => ({ ...prev, [key]: value }));
+  // a project picked shows, then moves on
+  const choose = (title) => {
+    setProject(title);
     clearTimeout(advanceTimer.current);
     advanceTimer.current = setTimeout(() => goTo(step + 1), ADVANCE_DELAY);
   };
-  const choose = (value) => {
-    // the visit times load while the next questions are answered
-    loadVisitSlots().catch(() => {});
-    pickAndAdvance("project", value);
-  };
-  // Moving forward (Continue, or a tile further on) checks the fields of the
-  // step being left, so a field emptied on coming back can't be skipped past.
+  // Moving forward (Continue, or a later step in the progress) checks the
+  // fields of the step being left, so a field emptied on coming back can't be
+  // skipped past; the project must be picked first.
   const goForward = async (index) => {
+    if (current.id === "project" && !project) return;
     const fields = STEP_FIELDS[current.id];
     if (!fields || (await form.trigger(fields))) goTo(index);
   };
-  // once the request is sent, the steps before it stay as they were
+  // once the first three steps are saved, they stay as they were
   const jump = (index) => (sent ? undefined : index < step ? goTo(index) : goForward(index));
 
   useEffect(() => () => clearTimeout(advanceTimer.current), []);
@@ -622,8 +531,8 @@ export default function EstimateForm({ talk = true }) {
 
   // Once the next question has settled, bring the form's top back into view
   // if it scrolled away: in the dialog on a phone, where the options sit below
-  // the fold, and on the page, where the visit step is tall and the one after
-  // it short. On the page it stops below the floating navbar.
+  // the fold, and on the page, where one step is taller than the next. On the
+  // page it stops below the floating navbar.
   useEffect(() => {
     if (!hasMoved.current) return;
     const id = setTimeout(() => {
@@ -647,56 +556,26 @@ export default function EstimateForm({ talk = true }) {
     body = (
       <div className="grid gap-2.5 grid-cols-1 @min-[540px]:grid-cols-2 @min-[540px]:[&>*:last-child:nth-child(odd)]:col-span-2">
         {current.options.map((option) => (
-          <OptionCard
-            key={option.title}
-            option={option}
-            selected={answers.project === option.title}
-            onSelect={() => choose(option.title)}
-          />
+          <OptionCard key={option.title} option={option} selected={project === option.title} onSelect={() => choose(option.title)} />
         ))}
       </div>
     );
   } else if (current.id === "location") {
     body = <LocationStep form={form} onContinue={() => goForward(step + 1)} />;
-  } else if (current.id === "call") {
-    body = (
-      <VisitStep
-        value={answers.call}
-        onPick={(call) => pickAndAdvance("call", call)}
-        onCall={() => pickAndAdvance("call", "later")}
-      />
-    );
   } else if (current.id === "contact") {
-    body = <ContactStep form={form} />;
+    body = <ContactStep form={form} bestTime={bestTime} onBestTime={setBestTime} />;
   } else {
-    body = sent && <DetailsStep project={answers.project} slot={slot} sent={sent} onDone={finish} />;
+    body = sent && <ScopeStep project={project} sent={sent} onDone={finish} />;
   }
-
-  // the picking steps' footer: Continue once answered (to move on again
-  // after coming back), a hint on the project step before that
-  const picked = current.id === "project" ? answers.project : current.id === "call" ? answers.call : undefined;
-
-  // the answers so far as text, for "Your picks" on a phone
-  const picks = [
-    project?.title,
-    values.location,
-    answers.call && (answers.call === "later" ? "We'll call to set a time" : `${visitDay(answers.call)}, ${visitTime(answers.call)}`),
-    name,
-  ]
-    .map((value, index) => ({ value, index }))
-    .filter((pick) => pick.value);
 
   // From 550px a steady height, so the dialog doesn't jump about as the steps
   // change; on a phone only as tall as the step, as HB Links' is.
   return (
     <div ref={cardRef} className="flex flex-col 550:min-h-[min(560px,82dvh)]">
-      <YourPicks picks={sent ? [] : picks} step={step} onJump={jump} />
       <div className="flex-1 flex flex-col">
-        <div className="flex-1 min-w-0 px-5 550:px-8 1080:px-10 pt-5 550:pt-8 short:pt-5 pb-5 550:pb-6 short:pb-4 flex flex-col">
+        <div className="flex-1 min-w-0 px-5 550:px-8 1080:px-10 pt-5 550:pt-7 short:pt-4 pb-5 550:pb-6 short:pb-4 flex flex-col">
+          <StepProgress step={step} reached={reached} locked={sent ? SCOPE : 0} onJump={jump} />
           <div className="pointer-events-none">
-            <p className="font-script text-[12px] font-bold uppercase tracking-[0.14em] text-third">
-              Part {step + 1} of {total}
-            </p>
             <AnimatePresence mode="wait" initial={false}>
               <motion.h2
                 key={current.id}
@@ -704,36 +583,18 @@ export default function EstimateForm({ talk = true }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2 }}
-                className="mt-2 font-display uppercase text-[28px] 550:text-[36px] 700:text-[40px] short:700:text-[36px] leading-none tracking-[0.01em]"
+                className="mt-4 short:mt-3 font-display uppercase text-[28px] 550:text-[36px] 700:text-[40px] short:700:text-[36px] leading-none tracking-[0.01em]"
               >
                 {current.question}
-                {current.optional && <span className="text-white/35"> (optional)</span>}
               </motion.h2>
             </AnimatePresence>
             {/* a line under the question; on a short window it gives its room to the step */}
-            {current.lede && <p className="short:hidden mt-2 text-[14px] 550:text-[15px] leading-snug text-white/55">{current.lede}</p>}
-            {/* on a phone, a progress line in place of the tiles */}
-            <div
-              role="progressbar"
-              aria-label="Progress"
-              aria-valuemin={1}
-              aria-valuemax={total}
-              aria-valuenow={step + 1}
-              className="550:hidden mt-4 h-[3px] bg-white/10 overflow-hidden"
-            >
-              <div
-                className="h-full bg-third origin-left transition-transform duration-500 ease-out"
-                style={{ transform: `scaleX(${(step + 1) / total})` }}
-              />
-            </div>
-          </div>
-          <div className="max-550:hidden">
-            <StepTiles values={values} step={step} reached={reached} locked={sent ? DETAILS : 0} onJump={jump} />
+            {lede && <p className="short:hidden mt-2 text-[14px] 550:text-[15px] leading-snug text-white/55">{lede}</p>}
           </div>
 
           {/* @container: the steps lay themselves out by this column's width.
-              Clipped sideways for the slide (clip, not hidden, so the last
-              step's buttons can stick to the dialog's foot) */}
+              Clipped sideways for the slide (clip, not hidden, so the held
+              buttons can stick to the dialog's foot) */}
           <div className="@container pt-6 pb-6 short:pt-4 short:pb-4 overflow-x-clip">
             <AnimatePresence mode="wait" initial={false} custom={direction}>
               <motion.div
@@ -762,17 +623,18 @@ export default function EstimateForm({ talk = true }) {
             ) : (
               <span />
             )}
-            {picked ? (
-              <button
-                type="button"
-                onClick={() => goTo(step + 1)}
-                className="flex items-center gap-1.5 text-third hover:text-white transition-colors duration-200 cursor-pointer"
-              >
-                Continue <TbArrowRight />
-              </button>
-            ) : (
-              current.options && <span className="text-white/40 pointer-events-none">Tap to continue</span>
-            )}
+            {current.id === "project" &&
+              (project ? (
+                <button
+                  type="button"
+                  onClick={() => goTo(step + 1)}
+                  className="flex items-center gap-1.5 text-third hover:text-white transition-colors duration-200 cursor-pointer"
+                >
+                  Continue <TbArrowRight />
+                </button>
+              ) : (
+                <span className="text-white/40 pointer-events-none">Tap to continue</span>
+              ))}
           </div>
         </div>
       </div>

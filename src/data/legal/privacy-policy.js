@@ -30,15 +30,17 @@ const privacyPolicy = {
       body: (
         <>
           <h3>What you tell us</h3>
-          <p>When you ask for a quote or book a phone consultation through the Site, we collect:</p>
+          <p>When you send us a project request through the Site, we collect:</p>
           <ul>
             <li>
-              <strong>Your contact details:</strong> your name, phone number and email address.
+              <strong>Your contact details:</strong> your name, phone number and email address, and, if you give it, the
+              best time of day to reach you.
             </li>
             <li>
-              <strong>Your project:</strong> the kind of project, the property&rsquo;s address, the day and time you pick
-              for a phone consultation, and, if you choose to add them, your answers about the project (such as its
-              timing, budget and size), anything else you write to us, and the photos, plans or other files you attach.
+              <strong>Your project:</strong> the kind of project; where it is (the city and ZIP code, and the street
+              address and suite if you give them); your description of it, where its plans stand and when you&rsquo;d
+              like to start; for a business, how the space will be used and when you hope to open; and, if you choose
+              to add them, your budget and the photos, plans or other files you attach.
             </li>
             <li>
               <strong>Your text-message choice:</strong> whether you agreed to receive texts from us, and when.

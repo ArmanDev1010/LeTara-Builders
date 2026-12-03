@@ -59,13 +59,13 @@ const newConstruction = {
 
   process: {
     heading: ["Five steps,", "every new home."],
-    intro: "How a new home goes with us, from the first call to the keys.",
+    intro: "How a new home goes with us, from the first call to the keys. We design it with you, or build from your architect's plans.",
     steps: [
-      "Tell us about the lot and the home you have in mind, and pick a time for a free phone consultation.",
+      "Tell us about the lot and the home you have in mind, and the best time to reach you.",
       "We talk through the home you have in mind, the lot and your budget. If it's a fit, we set a free site visit.",
       "We walk the lot, look at its slope, access and utilities, and talk through what you want to build.",
       "A clear quote for the home, site work and utilities included, before construction starts.",
-      "We design the house with you and take it through engineering, the energy code and plan check, then build it from the foundation up and walk it with you at the final inspection.",
+      "We design the house with you, or build from your architect's plans, take it through engineering, the energy code and plan check, then build it from the foundation up and walk it with you at the final inspection.",
     ],
   },
 
@@ -119,7 +119,7 @@ const newConstruction = {
     {
       question: "How much does it cost to build a new home in Los Angeles?",
       answer:
-        "It depends on the size of the house, the lot, the design and the finishes, and on what the site needs before building starts, from demolition to utilities. We price your home after seeing the lot and talking through the design. {{Get a free quote}}",
+        "It depends on the size of the house, the lot, the design and the finishes, and on what the site needs before building starts, from demolition to utilities. We price your home after seeing the lot and talking through the design. {{Start your project}}",
     },
     {
       question: "Do you handle the design and the permits?",
@@ -157,7 +157,7 @@ const newConstruction = {
 
   quote: {
     heading: ["Ready to build", "something new?"],
-    intro: "A few quick questions, about a minute, and you pick a time for a free phone consultation.",
+    intro: "Four quick steps, a couple of minutes, and someone from our team calls you for a free phone consultation.",
   },
 };
 

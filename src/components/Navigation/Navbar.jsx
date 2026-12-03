@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useModal } from "@/context/ModalContext";
 import ArrowButton from "@/components/UI/ArrowButton";
 import Logo from "@/components/UI/Logo";
-import { HexButton, InstagramButton } from "@/components/Navigation/HexButton";
+import { InstagramButton } from "@/components/Navigation/HexButton";
 import MobileMenu from "@/components/Navigation/MobileMenu";
 import { AreasPanel, Chevron, ServicesPanel } from "@/components/Navigation/NavMenus";
 import { NAV_LINKS } from "@/data/navigation";
@@ -91,9 +91,10 @@ function useSize(ref) {
 
 // The navbar: a long hexagon of dark frosted glass floating over the top of
 // the page, its ends pointed like the logo's mark (the user's sketch). The
-// logo on the left, the links in the middle, Instagram and "Get My Free
-// Quote" on the right. "Services" and "Service Areas" open dropdowns: on
-// hover or their chevron on a wide screen, as on HB Links. Under 1080px the
+// logo on the left, the links in the middle, Instagram and "Start Your
+// Project" (Andranik, 12-01; it read "Get My Free Quote") on the right.
+// "Services" and "Service Areas" open dropdowns: on hover or their chevron
+// on a wide screen, as on HB Links. Under 1080px the
 // links, Instagram and the button move into the full-screen menu
 // (MobileMenu).
 export default function Navbar() {
@@ -294,32 +295,34 @@ export default function Navbar() {
                 iconClassName="w-4 h-4 1080:w-[17px] 1080:h-[17px]"
               />
               <ArrowButton type="button" size="sm" onClick={openQuote} aria-haspopup="dialog" className="max-550:hidden">
-                Get My Free Quote
+                Start Your Project
               </ArrowButton>
-              <HexButton
+              {/* the menu button: the lines alone, no hexagon round them, and a
+                  little bigger (Andranik, 12-01; they were 16×12 on a
+                  hexagon). Three 2px lines on whole pixels (1.5px lines on
+                  half pixels blurred unevenly, the last one looking thinner);
+                  open, the outer two cross and the middle one goes */}
+              <button
                 type="button"
                 onClick={() => setMenuActive(!menuActive)}
                 aria-label={menuActive ? "Close menu" : "Open menu"}
                 aria-expanded={menuActive}
                 aria-controls="site-menu"
-                className="1080:hidden w-[42px] h-[48px]"
+                className="1080:hidden relative grid place-items-center shrink-0 w-11 h-11 -mr-2 text-white/90 hover:text-third transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-third"
               >
-                {/* three 2px lines on whole pixels (1.5px lines on half
-                    pixels blurred unevenly, the last one looking thinner);
-                    open, the outer two cross and the middle one goes */}
-                <span className="relative block w-4 h-3">
+                <span className="relative block w-[22px] h-4">
                   {[0, 1, 2].map((i) => (
                     <span
                       key={i}
                       className={`absolute left-0 w-full h-[2px] bg-current transition-[top,rotate,opacity] duration-300 motion-reduce:transition-none ${
                         menuActive
-                          ? `top-[5px] ${["rotate-45", "opacity-0", "-rotate-45"][i]}`
-                          : ["top-0", "top-[5px]", "top-[10px]"][i]
+                          ? `top-[7px] ${["rotate-45", "opacity-0", "-rotate-45"][i]}`
+                          : ["top-0", "top-[7px]", "top-[14px]"][i]
                       }`}
                     />
                   ))}
                 </span>
-              </HexButton>
+              </button>
             </div>
           </div>
         </div>

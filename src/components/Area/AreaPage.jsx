@@ -72,11 +72,11 @@ export default function AreaPage({ page }) {
       </ServiceHero>
 
       <AreaServices number={number("services")} heading={["What we build", `in ${name}.`]} local={page.local} />
-      <Process number={number("process")} intro={`How a project in ${name} goes with us, from the first call to the final walkthrough.`} />
+      <Process number={number("process")} intro={`How a project in ${name} goes with us, from the first call to the final walkthrough. We design it with you, or build from plans you already have.`} />
       <Contact
         number={number("quote")}
         heading={["Building in", `${name}?`]}
-        intro="A few quick questions, about a minute, and you pick a time for a free phone consultation."
+        intro="Four quick steps, a couple of minutes, and someone from our team calls you for a free phone consultation."
       />
       <FAQ
         number={number("faq")}

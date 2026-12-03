@@ -4,7 +4,8 @@ import { BUSINESS } from "@/data/business";
 // A hexagon, point up, like the logo's mark (viewBox 0 0 40 46).
 export const HEX = "20,1.5 38.5,12 38.5,34 20,44.5 1.5,34 1.5,12";
 
-// An icon button on a hexagon outline (Instagram, the menu). Size it with
+// An icon button on a hexagon outline (Instagram; the menu button had one
+// until 12-01, when Andranik asked for the lines alone). Size it with
 // `className`.
 export function HexButton({ as: Tag = "button", className = "", children, ...props }) {
   return (

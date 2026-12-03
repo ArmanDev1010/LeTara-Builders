@@ -148,7 +148,7 @@ export default function MobileMenu({ open, pathname, onNavigate, onQuote }) {
               <div className="mt-6 flex items-center gap-3">
                 <InstagramButton className="w-[44px] h-[51px]" iconClassName="w-[17px] h-[17px]" />
                 <ArrowButton type="button" onClick={onQuote} aria-haspopup="dialog" className="flex-1">
-                  Get My Free Quote
+                  Start Your Project
                 </ArrowButton>
               </div>
             </div>

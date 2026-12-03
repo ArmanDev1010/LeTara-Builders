@@ -32,8 +32,8 @@ const termsOfService = {
         <>
           <p>
             The Site describes what we build: new homes, home additions, ADUs, remodels, outdoor living spaces and
-            commercial build-outs. Asking
-            for a quote, booking a phone consultation or a site visit, getting a quote or talking with us about a project
+            commercial build-outs. Sending
+            us a project request, setting up a phone consultation or a site visit, getting a quote or talking with us about a project
             doesn&rsquo;t create a
             contract, and doesn&rsquo;t commit you or us to anything.
           </p>
@@ -64,7 +64,7 @@ const termsOfService = {
       heading: "Requests and appointments",
       body: (
         <>
-          <p>When you send us a request or book a phone consultation through the Site, you agree to:</p>
+          <p>When you send us a request through the Site, you agree to:</p>
           <ul>
             <li>give accurate information, with a phone number and email address that are yours or that you may use;</li>
             <li>ask only about property you own or are allowed to act for;</li>
@@ -72,7 +72,8 @@ const termsOfService = {
             <li>not send a request for someone else without their permission.</li>
           </ul>
           <p>
-            A phone consultation or site visit you book holds that time on our calendar. If we need to move it,
+            If you tell us the best time to reach you, we&rsquo;ll call in that window when we can, but we can&rsquo;t
+            promise a time. A phone consultation or site visit we set with you holds that time on our calendar. If we need to move it,
             we&rsquo;ll contact you to find another time, and you can ask us to move or cancel it the same way.
           </p>
           <p>
